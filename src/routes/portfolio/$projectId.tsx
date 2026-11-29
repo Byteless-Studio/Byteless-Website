@@ -88,15 +88,13 @@ function Lightbox({
 }
 
 function DemoVideo({ video }: { video: NonNullable<Project['video']> }) {
-  // ponytail: picks the cut once on load; resizing afterwards keeps the first choice.
-  const [tall] = useState(() => !!video.mobileSrc && window.matchMedia('(max-width: 639px)').matches)
   return (
     <div className="mt-8 rounded-md bg-cream p-3 sm:mt-12 sm:p-8">
       <video
-        src={tall ? video.mobileSrc : video.src}
-        poster={tall ? video.mobilePoster : video.poster}
+        src={video.src}
+        poster={video.poster}
         aria-label={video.label}
-        className={`block w-full rounded shadow-lift ${tall ? 'aspect-[4/5]' : 'aspect-video'}`}
+        className="block aspect-video w-full rounded shadow-lift"
         controls
         autoPlay
         muted
@@ -190,7 +188,8 @@ function ProjectDetailPage() {
   const stepLightbox = (dir: 1 | -1) =>
     setLightbox((i) => (i === null ? 0 : (i + dir + allImages.length) % allImages.length))
 
-  const cover = project.heroImage ?? project.images[0]
+  // A demo video takes the header; the hero image is then only the work-card thumbnail.
+  const cover = project.video ? undefined : (project.heroImage ?? project.images[0])
   let flat = 0
 
   return (

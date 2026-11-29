@@ -46,8 +46,8 @@ export interface Project {
   approach: string
   outcomes: string[]
   features?: Feature[]
-  /** A demo video in the header: 16:9 on desktop, the optional tall cut on phones. */
-  video?: { src: string; poster: string; mobileSrc?: string; mobilePoster?: string; label: string }
+  /** A demo video in the page header. */
+  video?: { src: string; poster: string; label: string }
   /** A checklist of what the system delivers, with one picture beside it. */
   highlights?: { title: string; items: string[]; note?: string; image: GalleryItem }
   credits?: { title: string; groups: { heading: string; items: Credit[] }[] }
@@ -74,6 +74,7 @@ export const projects: Project[] = [
     industry: 'Video production',
     year: '2026',
     services: ['implementation'],
+    heroImage: '/project_snaps/turk/premiere-card.webp',
     tags: ['AI agent', 'Video editing', 'Automation'],
     description:
       'Turk Editor takes a recorded voiceover and a script and produces a full edit: sourced clips, graphics, music and sound effects, rendered and ready to open in Premiere or Resolve.',
@@ -134,8 +135,6 @@ export const projects: Project[] = [
     video: {
       src: '/media/turk-editor-16x9.mp4',
       poster: '/project_snaps/turk/poster-16x9.webp',
-      mobileSrc: '/media/turk-editor-4x5.mp4',
-      mobilePoster: '/project_snaps/turk/poster-4x5.webp',
       label: 'The Mechanical Turk, a short video edited by Turk Editor',
     },
     highlights: {
