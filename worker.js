@@ -1,9 +1,31 @@
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// Videos live in R2 (static assets cap files at 25 MiB and ignore Range, which Safari needs to play video).
+async function serveMedia(request, env, key) {
+  let obj;
+  try {
+    obj = await env.MEDIA.get(key, { range: request.headers });
+  } catch {
+    return new Response("Range not satisfiable", { status: 416 });
+  }
+  if (!obj) return new Response("Not found", { status: 404 });
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set("etag", obj.httpEtag);
+  headers.set("accept-ranges", "bytes");
+  if (!request.headers.has("range") || !obj.range) return new Response(obj.body, { headers });
+  const { offset, length, suffix } = obj.range;
+  const start = suffix !== undefined ? obj.size - suffix : (offset ?? 0);
+  const end = Math.min(suffix !== undefined || length === undefined ? obj.size - 1 : start + length - 1, obj.size - 1);
+  headers.set("content-range", `bytes ${start}-${end}/${obj.size}`);
+  return new Response(obj.body, { status: 206, headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/media/")) return serveMedia(request, env, url.pathname.slice(7));
     if (url.pathname !== "/api/send-email") {
       return env.ASSETS.fetch(request);
     }

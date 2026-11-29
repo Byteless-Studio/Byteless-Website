@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import { projectById } from '@/data/projects'
+import { projectById, type Project } from '@/data/projects'
 import { serviceById } from '@/data/services'
 
 export const Route = createFileRoute('/portfolio/$projectId')({
@@ -87,14 +87,38 @@ function Lightbox({
   )
 }
 
+function DemoVideo({ video }: { video: NonNullable<Project['video']> }) {
+  // ponytail: picks the cut once on load; resizing afterwards keeps the first choice.
+  const [tall] = useState(() => !!video.mobileSrc && window.matchMedia('(max-width: 639px)').matches)
+  return (
+    <div className="mt-8 rounded-md bg-cream p-3 sm:mt-12 sm:p-8">
+      <video
+        src={tall ? video.mobileSrc : video.src}
+        poster={tall ? video.mobilePoster : video.poster}
+        aria-label={video.label}
+        className={`block w-full rounded shadow-lift ${tall ? 'aspect-[4/5]' : 'aspect-video'}`}
+        controls
+        autoPlay
+        muted
+        playsInline
+        preload="metadata"
+      />
+    </div>
+  )
+}
+
 function FeatureCarousel({
   images,
   startIndex,
   onOpen,
+  portrait,
+  alt = '',
 }: {
   images: string[]
   startIndex: number
   onOpen: (i: number) => void
+  portrait?: boolean
+  alt?: string
 }) {
   const [current, setCurrent] = useState(0)
   const touchX = useRef<number | null>(null)
@@ -116,7 +140,12 @@ function FeatureCarousel({
         className="block w-full overflow-hidden rounded-md bg-cream shadow-card cursor-zoom-in"
         aria-label="Open screenshot"
       >
-        <img src={images[current]} alt="" className="aspect-[16/10] w-full object-contain" loading="lazy" />
+        <img
+          src={images[current]}
+          alt={alt}
+          className={portrait ? 'mx-auto w-full max-w-md' : 'aspect-[16/10] w-full object-contain'}
+          loading="lazy"
+        />
       </button>
 
       {images.length > 1 && (
@@ -150,11 +179,14 @@ function ProjectDetailPage() {
   const [lightbox, setLightbox] = useState<number | null>(null)
 
   const featureImages = project.features?.flatMap((f) => f.images ?? []) ?? []
-  const allImages = featureImages.length
-    ? featureImages
-    : project.gallery?.length
-      ? project.gallery.map((g) => g.src)
-      : project.images
+  const allImages = [
+    ...(featureImages.length
+      ? featureImages
+      : project.gallery?.length
+        ? project.gallery.map((g) => g.src)
+        : project.images),
+    ...(project.highlights ? [project.highlights.image.src] : []),
+  ]
   const stepLightbox = (dir: 1 | -1) =>
     setLightbox((i) => (i === null ? 0 : (i + dir + allImages.length) % allImages.length))
 
@@ -213,6 +245,8 @@ function ProjectDetailPage() {
             </div>
           </dl>
         </div>
+
+        {project.video && <DemoVideo video={project.video} />}
 
         {cover && project.portrait ? (
           <div className="mt-12 flex justify-center gap-4 overflow-hidden rounded-md bg-cream px-6 pt-10 sm:gap-8">
@@ -283,7 +317,13 @@ function ProjectDetailPage() {
                   className={`grid items-center gap-8 lg:grid-cols-2 ${i % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}
                 >
                   {f.images && f.images.length > 0 && (
-                    <FeatureCarousel images={f.images} startIndex={start} onOpen={setLightbox} />
+                    <FeatureCarousel
+                      images={f.images}
+                      startIndex={start}
+                      onOpen={setLightbox}
+                      portrait={f.portrait}
+                      alt={f.portrait ? f.title : ''}
+                    />
                   )}
                   <div>
                     <h3 className="h-section text-2xl">{f.title}</h3>
@@ -314,6 +354,63 @@ function ProjectDetailPage() {
                   {g.description && <p className="muted mt-2 leading-relaxed">{g.description}</p>}
                 </figcaption>
               </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {project.highlights && (
+        <section className="wrap mt-14 grid gap-8 sm:mt-20 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-12">
+          <div>
+            <h2 className="h-section text-3xl">{project.highlights.title}</h2>
+            <ul className="mt-6 space-y-3">
+              {project.highlights.items.map((item) => (
+                <li key={item} className="flex gap-3 leading-relaxed text-black/75">
+                  <Check className="mt-1 h-4 w-4 flex-none text-blue" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            {project.highlights.note && <p className="muted mt-6 max-w-xl leading-relaxed">{project.highlights.note}</p>}
+          </div>
+          <figure>
+            <button
+              onClick={() => setLightbox(allImages.length - 1)}
+              className="block w-full overflow-hidden rounded-md bg-cream shadow-card cursor-zoom-in"
+              aria-label={`Open ${project.highlights.image.label}`}
+            >
+              <img src={project.highlights.image.src} alt={project.highlights.image.label} className="mx-auto w-full max-w-md" loading="lazy" />
+            </button>
+            <figcaption className="muted mt-3 text-sm leading-relaxed">
+              {project.highlights.image.label}. {project.highlights.image.description}
+            </figcaption>
+          </figure>
+        </section>
+      )}
+
+      {project.credits && (
+        <section className="wrap mt-20">
+          <h2 className="text-sm font-semibold text-black/50">{project.credits.title}</h2>
+          <div className="mt-4 gap-10 text-sm leading-relaxed text-black/60 md:columns-2">
+            {project.credits.groups.map((g) => (
+              <div key={g.heading} className="mb-6 break-inside-avoid">
+                <h3 className="font-semibold text-black/75">{g.heading}</h3>
+                <ul className="mt-2 space-y-1.5">
+                  {g.items.map((c) => (
+                    <li key={c.text}>
+                      {c.text}
+                      {c.license && (
+                        <>
+                          {' '}
+                          <a href={c.license.href} target="_blank" rel="license noopener noreferrer" className="underline hover:text-black">
+                            {c.license.name}
+                          </a>
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
         </section>

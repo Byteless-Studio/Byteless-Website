@@ -4,8 +4,12 @@
   "compatibility_date": "2026-01-12",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Deep links like /portfolio/turk-editor load the app instead of a 404.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/media/*"]
   },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "byteless-media" }],
   "observability": {
     "enabled": false,
     "head_sampling_rate": 1,

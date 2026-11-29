@@ -10,6 +10,14 @@ export interface Feature {
   title: string
   description: string
   images?: string[]
+  /** Tall slides keep their shape instead of sitting in a 16:10 frame. */
+  portrait?: boolean
+}
+
+export interface Credit {
+  text: string
+  /** A licence that must be linked, shown after the text. */
+  license?: { name: string; href: string }
 }
 
 export interface Project {
@@ -38,6 +46,11 @@ export interface Project {
   approach: string
   outcomes: string[]
   features?: Feature[]
+  /** A demo video in the header: 16:9 on desktop, the optional tall cut on phones. */
+  video?: { src: string; poster: string; mobileSrc?: string; mobilePoster?: string; label: string }
+  /** A checklist of what the system delivers, with one picture beside it. */
+  highlights?: { title: string; items: string[]; note?: string; image: GalleryItem }
+  credits?: { title: string; groups: { heading: string; items: Credit[] }[] }
   gallery?: GalleryItem[]
   images: string[]
   technologies?: string[]
@@ -50,7 +63,7 @@ export const projects: Project[] = [
   {
     id: 'turk-editor',
     name: 'Turk Editor',
-    tagline: 'An AI editor that turns a voiceover into a finished video cut from real footage.',
+    tagline: 'An AI agent that turns a script and a voiceover into a finished video cut from real footage.',
     builtFor: 'Our product',
     forWho: 'For teams whose skilled people lose days to production work that follows a pattern.',
     forYou: [
@@ -73,25 +86,124 @@ export const projects: Project[] = [
       'Editorial rules written down once and applied to every video',
       'A multi-track export, so a human editor can still change anything',
     ],
-    technologies: ['Claude', 'Python', 'ffmpeg', 'Whisper', 'Remotion'],
+    technologies: ['Python', 'ffmpeg', 'Whisper', 'Remotion'],
     features: [
       {
-        title: 'Voiceover check',
-        description: 'The recording is transcribed and compared with the script, and problems are listed before any editing starts.',
+        title: 'You give it a script and a voiceover.',
+        description: 'It transcribes the recording and checks it against the script, and lists any problems before editing starts. Every cut is then timed to the words.',
+        images: ['/project_snaps/turk/step-1.webp'],
+        portrait: true,
       },
       {
-        title: 'Cuts and themes',
-        description: 'The voiceover is split into shots at a set pace, and each shot is given a visual theme drawn from the script.',
+        title: 'It finds a real picture for every line.',
+        description: 'Archive images and stock footage, matched to what each line says. Nothing in the frame is generated.',
+        images: ['/project_snaps/turk/step-2.webp'],
+        portrait: true,
       },
       {
-        title: 'Real footage only',
-        description: 'Clips come from sourced video and a local library of footage, music and sound effects. Nothing is generated.',
+        title: 'It builds the graphics.',
+        description: 'Maps, timelines and animated graphics, built for the story.',
+        images: ['/project_snaps/turk/step-3.webp'],
+        portrait: true,
       },
       {
-        title: 'Editor handoff',
-        description: 'The result renders to video and exports as a multi-track project for Premiere or Resolve.',
+        title: 'It mixes music and sound effects under the voice.',
+        description: 'Music and sound effects from a licensed library, laid under the narration and mixed around it.',
+        images: ['/project_snaps/turk/step-4.webp'],
+        portrait: true,
+      },
+      {
+        title: 'You give notes. It changes only that.',
+        description: 'Notes work the way they do with an editor: "music lower" or "hide those subtitles" changes that and nothing else. It also checks its own cut before you see it.',
+        images: ['/project_snaps/turk/step-5.webp'],
+        portrait: true,
+      },
+      {
+        title: 'Then it hands you a real Premiere timeline.',
+        description: 'Every cut, image and sound arrives as a clip you can move, so an editor can take it from there.',
+        images: ['/project_snaps/turk/step-6.webp'],
+        portrait: true,
+      },
+      {
+        title: 'Ready for every feed.',
+        description: 'The same edit comes out in 16:9, 9:16 and 4:5, with subtitles.',
+        images: ['/project_snaps/turk/step-7.webp'],
+        portrait: true,
       },
     ],
+    video: {
+      src: '/media/turk-editor-16x9.mp4',
+      poster: '/project_snaps/turk/poster-16x9.webp',
+      mobileSrc: '/media/turk-editor-4x5.mp4',
+      mobilePoster: '/project_snaps/turk/poster-4x5.webp',
+      label: 'The Mechanical Turk, a short video edited by Turk Editor',
+    },
+    highlights: {
+      title: 'What you get back',
+      items: [
+        'Every cut timed to the words',
+        'Real archive images and stock footage matched to each line',
+        'Maps, timelines and animated graphics',
+        'Music and sound effects mixed under the voice',
+        'Subtitles, and every shape: widescreen, vertical and feed',
+        'A Premiere timeline an editor can pick up',
+        'It checks its own cut before you see it',
+        'It takes notes and changes only what was asked',
+      ],
+      note: 'Where it fits today: first drafts, trying a few versions of an idea before you commit to one, and YouTube and social videos made from your own script. A few people are already using it.',
+      image: {
+        src: '/project_snaps/turk/premiere-timeline.webp',
+        label: 'The timeline it hands over, opened in Premiere Pro',
+        description: 'Every cut, image and sound is a clip you can move.',
+      },
+    },
+    credits: {
+      title: 'Credits for the video',
+      groups: [
+        {
+          heading: 'Images (public domain unless noted)',
+          items: [
+            { text: 'Joseph Friedrich von Racknitz, title page and plates from "Ueber den Schachspieler des Herrn von Kempelen und dessen Nachbildung" (1789), via Wikimedia Commons (black-and-white scan uploaded by Nhthanhtruc103, CC0)' },
+            { text: 'Plates drawn by Wolfgang von Kempelen, engraved by P. G. Pintz, from Karl Gottlieb von Windisch, "Briefe über den Schachspieler des Hrn. von Kempelen" (1783); scan: Bayerische Staatsbibliothek, via the Internet Archive' },
+            { text: 'A reconstruction of the Turk; photo: Marcin Wichary,', license: { name: 'CC BY 2.0', href: 'https://creativecommons.org/licenses/by/2.0/' } },
+            { text: 'Jacques-Louis David, "The Emperor Napoleon in His Study at the Tuileries" (1812), National Gallery of Art, Washington' },
+            { text: 'Bernardo Bellotto, Schönbrunn Palace from the forecourt (1758-61), Kunsthistorisches Museum Wien' },
+            { text: 'British School, portrait of Charles Babbage, National Trust' },
+            { text: 'Edgar Allan Poe, daguerreotype (1848), U.S. National Archives (NARA 528345)' },
+            { text: 'Southern Literary Messenger, vol. 2 no. 5, April 1836, p. 318 (Poe\'s "Maelzel\'s Chess-Player"); scan via the Internet Archive' },
+            { text: 'The Chinese Museum, Ninth and Chestnut Streets, Philadelphia, period engraving, via Wikimedia Commons' },
+            { text: 'Map: Natural Earth (public domain)' },
+          ],
+        },
+        {
+          heading: 'Footage (Envato Elements)',
+          items: [
+            { text: '"Stage Curtains Open Revealing Empty Theater Interior" by KULTFILMA' },
+            { text: '"Moving Red Curtains Evoking Theater or Stage", "Chess Piece Placed on a Chessboard Close Up" and "Ember Glow: Mesmerizing Fire Close-Up" by BlackBoxGuild' },
+            { text: '"Rotating Gears Inside an Antique Watch Mechanism" by KinoMaster' },
+            { text: '"Single Candle Flame Burning Brightly in the Dark" by Vovidzha' },
+          ],
+        },
+        {
+          heading: 'Music',
+          items: [
+            { text: '"Detective Suspense" by raspberrymusic (Envato Elements)' },
+          ],
+        },
+        {
+          heading: 'Sound effects (Envato Elements)',
+          items: [
+            { text: 'applehillstudios, Cinematic-Sound-Design, Ghetty, GameChestAudio, Intro-Boom, MountainAudio, prosoundfx, sonic-boom, sounddogs, Sound-Ideas, urbazon, VadiSoundLibrary, WistanSound' },
+          ],
+        },
+        {
+          heading: 'Font',
+          items: [
+            { text: 'Inter and JetBrains Mono (SIL Open Font License)' },
+          ],
+        },
+      ],
+    },
     images: [],
   },
   {

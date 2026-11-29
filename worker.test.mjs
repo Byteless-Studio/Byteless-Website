@@ -42,3 +42,26 @@ test('serves assets for other paths', async () => {
   const res = await worker.fetch(new Request('https://byteless.io/services'), env)
   assert.equal(await res.text(), 'asset')
 })
+
+test('serves byte ranges from R2', async () => {
+  const size = 1000
+  const MEDIA = {
+    get: async (key, { range }) => {
+      if (key !== 'v.mp4') return null
+      const m = /bytes=(\d*)-(\d*)/.exec(range.get('range') ?? '')
+      const r = !m ? undefined : m[1] === '' ? { suffix: +m[2] } : m[2] === '' ? { offset: +m[1] } : { offset: +m[1], length: m[2] - m[1] + 1 }
+      return { size, range: r, body: 'x', httpEtag: '"e"', writeHttpMetadata: (h) => h.set('content-type', 'video/mp4') }
+    },
+  }
+  const get = (range) => worker.fetch(new Request('https://byteless.io/media/v.mp4', { headers: range ? { range } : {} }), { ...env, MEDIA })
+  let res = await get()
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('accept-ranges'), 'bytes')
+  for (const [range, want] of [['bytes=0-1', '0-1'], ['bytes=100-', '100-999'], ['bytes=-10', '990-999'], ['bytes=0-5000', '0-999']]) {
+    res = await get(range)
+    assert.equal(res.status, 206)
+    assert.equal(res.headers.get('content-range'), `bytes ${want}/1000`)
+  }
+  res = await worker.fetch(new Request('https://byteless.io/media/missing.mp4'), { ...env, MEDIA })
+  assert.equal(res.status, 404)
+})
