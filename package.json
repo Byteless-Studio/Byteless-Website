@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "type-check": "tsc --noEmit -p tsconfig.app.json",
     "test": "node --test worker.test.mjs",
+    "check:mobile": "vite build && node scripts/check-mobile-menu.mjs",
     "router:gen": "npx tsr generate"
   },
   "dependencies": {

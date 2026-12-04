@@ -67,3 +67,6 @@ dist-ssr
 
 # tanstack related
 .tanstack
+
+# phone screenshots from npm run check:mobile
+/shots

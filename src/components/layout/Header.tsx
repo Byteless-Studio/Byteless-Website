@@ -35,47 +35,51 @@ export function Header() {
   }, [open])
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 bg-white/90 backdrop-blur transition-shadow ${
-        scrolled || open ? 'shadow-[0_1px_0_rgba(0,0,0,0.08)]' : ''
-      }`}
-    >
-      <nav className="wrap flex h-16 items-center justify-between" aria-label="Main">
-        <Link to="/" aria-label="Byteless home" className="flex items-center gap-2.5">
-          <Logo size="sm" variant="blue" />
-          <span className="text-xl font-bold tracking-tight text-black">byteless</span>
-        </Link>
-
-        <div className="hidden items-center gap-1 md:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              to={item.to}
-              hash={'hash' in item ? item.hash : undefined}
-              className="rounded px-3 py-2 text-sm text-black/70 hover:bg-cream/60 hover:text-black transition-colors"
-            >
-              {item.name}
-            </Link>
-          ))}
-          <Link to="/" hash="contact" className="btn-primary ml-3 py-2">
-            Free consult
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-shadow ${open ? 'bg-white' : 'bg-white/90 backdrop-blur'} ${
+          scrolled || open ? 'shadow-[0_1px_0_rgba(0,0,0,0.08)]' : ''
+        }`}
+      >
+        <nav className="wrap flex h-16 items-center justify-between" aria-label="Main">
+          <Link to="/" aria-label="Byteless home" className="flex items-center gap-2.5">
+            <Logo size="sm" variant="blue" />
+            <span className="text-xl font-bold tracking-tight text-black">byteless</span>
           </Link>
-        </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          className="md:hidden -mr-2 p-2 text-black"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </nav>
+          <div className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                to={item.to}
+                hash={'hash' in item ? item.hash : undefined}
+                className="rounded px-3 py-2 text-sm text-black/70 hover:bg-cream/60 hover:text-black transition-colors"
+              >
+                {item.name}
+              </Link>
+            ))}
+            <Link to="/" hash="contact" className="btn-primary ml-3 py-2">
+              Free consult
+            </Link>
+          </div>
 
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="md:hidden -mr-2 p-2 text-black"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </nav>
+      </header>
+
+      {/* Outside <header>: its backdrop-blur makes it the containing block for fixed children,
+          which squashed this panel to zero height and left the links floating over the page. */}
       {open && (
-        <div id="mobile-nav" className="md:hidden fixed inset-x-0 top-16 bottom-0 bg-white">
+        <div id="mobile-nav" className="md:hidden fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto bg-white">
           <div className="wrap flex flex-col py-4">
             {navItems.map((item) => (
               <Link
@@ -94,6 +98,6 @@ export function Header() {
           </div>
         </div>
       )}
-    </header>
+    </>
   )
 }
